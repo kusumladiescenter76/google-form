@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Share Your Experience — KLBC</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;1,500&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --purple-deep:#3d1f4d;
+    --purple:#5c3370;
+    --purple-soft:#8a5f9e;
+    --gold:#c9a15a;
+    --gold-light:#e8d3a3;
+    --cream:#faf7f2;
+    --white:#ffffff;
+    --ink:#2a1a33;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{
+    background:linear-gradient(180deg,var(--purple-deep) 0%,var(--purple) 45%,var(--purple-deep) 100%);
+    font-family:'Montserrat',sans-serif;
+    color:var(--ink);
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    padding:32px 16px 60px;
+  }
+  .page{width:100%;max-width:480px;}
+
+  .header{text-align:center;color:var(--white);margin-bottom:28px;}
+  .header .mark{
+    font-family:'Playfair Display',serif;
+    font-style:italic;
+    font-size:15px;
+    letter-spacing:2px;
+    color:var(--gold-light);
+    text-transform:uppercase;
+    margin-bottom:10px;
+  }
+  .header h1{
+    font-family:'Playfair Display',serif;
+    font-weight:600;
+    font-size:28px;
+    line-height:1.3;
+  }
+  .header p{
+    margin-top:10px;
+    font-size:13.5px;
+    color:var(--gold-light);
+    opacity:0.9;
+  }
+
+  .stars{
+    display:flex;
+    justify-content:center;
+    gap:6px;
+    margin:18px 0 26px;
+  }
+  .stars span{
+    width:34px;height:34px;
+    color:var(--gold);
+    font-size:26px;
+    line-height:34px;
+  }
+
+  .card{
+    background:var(--white);
+    border-radius:18px;
+    padding:22px;
+    margin-bottom:14px;
+    border:1px solid rgba(201,161,90,0.25);
+    cursor:pointer;
+    transition:transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+    position:relative;
+  }
+  .card:active{transform:scale(0.98);}
+  .card.selected{
+    border-color:var(--gold);
+    box-shadow:0 8px 24px rgba(92,51,112,0.25);
+  }
+  .card.selected::before{
+    content:"✓ Selected";
+    position:absolute;
+    top:-11px;
+    right:16px;
+    background:var(--gold);
+    color:var(--white);
+    font-size:11px;
+    font-weight:600;
+    letter-spacing:0.5px;
+    padding:4px 10px;
+    border-radius:20px;
+  }
+  .card p{
+    font-size:14.5px;
+    line-height:1.6;
+    color:var(--ink);
+  }
+  .card .tag{
+    display:inline-block;
+    font-size:10.5px;
+    letter-spacing:1px;
+    text-transform:uppercase;
+    color:var(--purple-soft);
+    font-weight:600;
+    margin-bottom:8px;
+  }
+
+  .cta-wrap{
+    margin-top:24px;
+    text-align:center;
+  }
+  .cta{
+    display:block;
+    width:100%;
+    background:var(--gold);
+    color:var(--purple-deep);
+    border:none;
+    border-radius:14px;
+    padding:16px;
+    font-family:'Montserrat',sans-serif;
+    font-weight:600;
+    font-size:15px;
+    letter-spacing:0.3px;
+    cursor:pointer;
+    transition:opacity 0.15s ease;
+  }
+  .cta:disabled{
+    background:rgba(255,255,255,0.15);
+    color:rgba(255,255,255,0.45);
+    cursor:not-allowed;
+  }
+  .cta:not(:disabled):active{opacity:0.85;}
+
+  .hint{
+    color:var(--gold-light);
+    font-size:12px;
+    margin-top:12px;
+    opacity:0.85;
+  }
+
+  .footer{
+    text-align:center;
+    color:rgba(255,255,255,0.4);
+    font-size:11px;
+    margin-top:36px;
+    letter-spacing:0.5px;
+  }
+
+  .toast{
+    position:fixed;
+    bottom:24px;
+    left:50%;
+    transform:translateX(-50%) translateY(20px);
+    background:var(--purple-deep);
+    color:var(--gold-light);
+    padding:12px 20px;
+    border-radius:30px;
+    font-size:13px;
+    opacity:0;
+    pointer-events:none;
+    transition:all 0.25s ease;
+    white-space:nowrap;
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+</style>
+</head>
+<body>
+
+<div class="page">
+  <div class="header">
+    <div class="mark">Kusum Ladies Beauty Centre</div>
+    <h1>Loved your visit?</h1>
+    <p>Pick the note closest to how you feel — we'll copy it for you</p>
+  </div>
+
+  <div class="stars">
+    <span>★</span><span>★</span><span>★</span><span>★</span><span>★</span>
+  </div>
+
+  <div id="cards"></div>
+
+  <div class="cta-wrap">
+    <button class="cta" id="ctaBtn" disabled>Select a message above</button>
+    <div class="hint">You'll paste it into Google — takes 10 seconds</div>
+  </div>
+
+  <div class="footer">CURRIO DESIGNS × KLBC</div>
+</div>
+
+<div class="toast" id="toast">Copied — opening Google Reviews…</div>
+
+<script>
+  // KLBC — Hamed Centre branch, Electra Street, Abu Dhabi (35 reviews, 4.7★)
+  const GOOGLE_REVIEW_LINK = "https://search.google.com/local/writereview?placeid=ChIJp8S_itJnXj4RTiAH4zJmoOo";
+
+  const templates = [
+    { tag: "Hair & Styling", text: "Had my hair done at KLBC and I'm so happy with the result. The stylist really listened to what I wanted and the salon itself is so clean and calming. Highly recommend for anyone in Abu Dhabi looking for a ladies-only salon." },
+    { tag: "Comfort & Privacy", text: "Love that KLBC is a ladies-only space — I finally feel comfortable and relaxed during my appointments. The staff are warm, professional and genuinely take their time with you. My go-to salon now." },
+    { tag: "Nails & Henna", text: "Got my nails and henna done at KLBC and both were beautifully done. Great attention to detail and a really relaxing atmosphere. Will definitely be back for more services!" },
+    { tag: "Kansya Foot Massage", text: "Tried the Kansya foot massage at KLBC and it was such a unique, relaxing experience. You can tell the therapists are skilled and the whole place has a peaceful, premium feel to it." },
+    { tag: "Overall Experience", text: "Excellent service from start to finish at KLBC. Friendly staff, hygienic space and quality results every time. One of the best ladies salons in Abu Dhabi — highly recommend booking here." }
+  ];
+
+  const cardsEl = document.getElementById('cards');
+  const ctaBtn = document.getElementById('ctaBtn');
+  const toast = document.getElementById('toast');
+  let selectedText = null;
+
+  templates.forEach((t, i) => {
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.innerHTML = `<div class="tag">${t.tag}</div><p>${t.text}</p>`;
+    card.addEventListener('click', () => {
+      document.querySelectorAll('.card').forEach(c => c.classList.remove('selected'));
+      card.classList.add('selected');
+      selectedText = t.text;
+      ctaBtn.disabled = false;
+      ctaBtn.textContent = 'Copy & continue to Google';
+    });
+    cardsEl.appendChild(card);
+  });
+
+  ctaBtn.addEventListener('click', () => {
+    if (!selectedText) return;
+
+    // Open immediately, in the same click — new tabs opened after an
+    // await/delay get blocked as popups on many mobile browsers.
+    window.open(GOOGLE_REVIEW_LINK, '_blank', 'noopener');
+
+    toast.classList.add('show');
+
+    // Copy in the background — even if this fails (e.g. no clipboard
+    // permission), the redirect above has already happened.
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(selectedText).catch(() => {});
+    }
+  });
+</script>
+
+</body>
+</html>
